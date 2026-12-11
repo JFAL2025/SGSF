@@ -40,7 +40,7 @@ from .views import (
 
 urlpatterns = [
     # ==========================================
-    # --- API ---
+    # --- API JSON ---
     # ==========================================
     path('usuario/', usuario_list_create),
     path('usuario/<int:id>/', usuario_detail),
@@ -49,7 +49,7 @@ urlpatterns = [
     # ==========================================
     # --- AUTENTICACIÓN Y SESIÓN ---
     # ==========================================
-    path('login/', login_view, name='login'),
+    path('', login_view, name='login'),  # <-- Login en la raíz
     path('logout/', logout_view, name='logout'),
     path('usuarios/', usuario_panel_html, name='usuario_panel'),
     path('notificaciones/', notificaciones_view, name='notificaciones'),
@@ -92,6 +92,11 @@ urlpatterns = [
     path('oportunidad-mejora/<int:id_om>/completar/', completar_oportunidad_mejora_view, name='completar_oportunidad_mejora'),
 
     # ==========================================
+    # --- DASHBOARD ---
+    # ==========================================
+    path('dashboard/', dashboard_view, name='dashboard'),
+
+    # ==========================================
     # --- CRUD ADMIN: USUARIOS ---
     # ==========================================
     path('admin-usuarios/', admin_usuarios_view, name='admin_usuarios'),
@@ -111,7 +116,7 @@ urlpatterns = [
     path('admin-roles/', admin_roles_view, name='admin_roles'),
     path('admin-roles/editar/<int:id_rol>/', editar_rol_view, name='editar_rol'),
     path('admin-roles/eliminar/<int:id_rol>/', eliminar_rol_view, name='eliminar_rol'),
-path('dashboard/', dashboard_view, name='dashboard'),
+
     # ==========================================
     # --- CRUD ADMIN: CLASES ---
     # ==========================================
