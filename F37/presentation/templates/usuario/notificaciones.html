@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Notificaciones - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2>Notificaciones</h2>
+            <p>Aquí están los pendientes por cerrar.</p>
+        </div>
+        <a href="{% url 'usuario_panel' %}" style="background: #6c757d; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-left"></i> Volver al Panel
+        </a>
+    </div>
+
+    <!-- REPORTES PENDIENTES -->
+    {% if reportes_pendientes %}
+        <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-exclamation-triangle" style="color: #ffc107;"></i> 
+            Reportes de Riesgo Pendientes ({{ reportes_pendientes|length }})
+        </h3>
+        <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 30px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead style="background: var(--bg);">
+                    <tr>
+                        <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                        <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Riesgo</th>
+                        <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reportes_pendientes %}
+                    <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                        <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ r.id_reporte_riesgo }}</td>
+                        <td style="padding: 15px;">{{ r.riesgos|truncatechars:60|default:"Sin descripción" }}</td>
+                        <td style="padding: 15px; text-align: center;">
+                            <a href="{% url 'completar_reporte' r.id_reporte_riesgo %}" style="background: #007bff; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fas fa-edit"></i> Rellenar
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+    <!-- LECCIONES PENDIENTES -->
+    {% if lecciones_pendientes %}
+        <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-book-open" style="color: #ffc107;"></i> 
+            Lecciones Aprendidas Pendientes ({{ lecciones_pendientes|length }})
+        </h3>
+        <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead style="background: var(--bg);">
+                    <tr>
+                        <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                        <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Situación</th>
+                        <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in lecciones_pendientes %}
+                    <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                        <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ l.id_leccion }}</td>
+                        <td style="padding: 15px;">{{ l.descripcion_situacion|truncatechars:60|default:"Sin descripción" }}</td>
+                        <td style="padding: 15px; text-align: center;">
+                            <a href="{% url 'completar_leccion' l.id_leccion %}" style="background: #007bff; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fas fa-edit"></i> Rellenar
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+    <!-- SI NO HAY NADA PENDIENTE -->
+    {% if not reportes_pendientes and not lecciones_pendientes %}
+        <div style="text-align: center; padding: 60px; background: var(--bg); border-radius: 12px; border: 1px solid var(--card-border);">
+            <i class="fas fa-check-circle" style="font-size: 64px; color: #28a745; margin-bottom: 20px;"></i>
+            <h3 style="color: var(--welcome-title); margin-bottom: 10px;">¡Todo al día!</h3>
+            <p style="color: var(--welcome-text);">No tienes pendientes por cerrar en este momento.</p>
+        </div>
+    {% endif %}
+{% endblock %}

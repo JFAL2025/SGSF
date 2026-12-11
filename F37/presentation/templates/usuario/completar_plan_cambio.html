@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Completar Plan de Cambios - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome" style="margin-bottom: 15px;">
+        <h2>Completar Plan de Cambios #{{ plan.id_plan_cambio }}</h2>
+        <p>Rellena la justificación y el resultado de la verificación de eficacia.</p>
+    </div>
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 15px;">
+        {% csrf_token %}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start;">
+            
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Datos del Plan</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Nombre del Proyecto</label>
+                        <input type="text" value="{{ plan.nombre_proyecto|default:'' }}" readonly style="width: 100%; padding: 6px; margin-top: 2px; background: #e9ecef;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Objetivo</label>
+                        <textarea rows="2" readonly style="width: 100%; padding: 6px; margin-top: 2px; background: #e9ecef;">{{ plan.objetivo|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Descripción del Cambio</label>
+                        <textarea rows="2" readonly style="width: 100%; padding: 6px; margin-top: 2px; background: #e9ecef;">{{ plan.descripcion_cambio|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Beneficios Esperados</label>
+                        <textarea rows="2" readonly style="width: 100%; padding: 6px; margin-top: 2px; background: #e9ecef;">{{ plan.beneficios_esperados|default:"" }}</textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Verificación de Eficacia</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Justificación del Resultado de Eficacia</label>
+                        <textarea name="justificacion_resultado_eficacia" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;">{{ plan.justificacion_resultado_eficacia|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Resultado de la Verificación de Eficacia</label>
+                        <textarea name="resultado_verificacion_eficacia" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;">{{ plan.resultado_verificacion_eficacia|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Fecha de Revisión de la Eficacia</label>
+                        <input type="date" name="fecha_revision_eficacia" value="{{ plan.fecha_revision_eficacia|default:'' }}" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
+            <a href="{% url 'usuario_panel' %}" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Cancelar</a>
+            <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;">Guardar y Finalizar</button>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Usuarios - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2>Gestión de Usuarios</h2>
+            <p>Administra los usuarios registrados en el sistema.</p>
+        </div>
+        <a href="?action=nuevo" style="background: #ff8c00; color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-plus"></i> Nuevo Usuario
+        </a>
+    </div>
+
+    <!-- FORMULARIO DE CREAR / EDITAR -->
+    {% if request.GET.action == 'nuevo' or request.GET.action == 'editar' %}
+    <div style="background: var(--bg); padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--card-border);">
+        <h3 style="color: var(--welcome-title); margin-bottom: 15px;">
+            {% if request.GET.action == 'nuevo' %}Crear Nuevo Usuario{% else %}Editar Usuario{% endif %}
+        </h3>
+        <form method="POST" action="{% if request.GET.action == 'nuevo' %}{% url 'admin_usuarios' %}{% else %}{% url 'editar_usuario' usuario_editar.id_usuario %}{% endif %}">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="font-size: 13px; color: var(--text);">Nombre</label>
+                    <input type="text" name="nombre" value="{{ usuario_editar.nombre|default:'' }}" required style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text);">
+                </div>
+                <div>
+                    <label style="font-size: 13px; color: var(--text);">Apellido</label>
+                    <input type="text" name="apellido" value="{{ usuario_editar.apellido|default:'' }}" required style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text);">
+                </div>
+                <div>
+                    <label style="font-size: 13px; color: var(--text);">Correo</label>
+                    <input type="email" name="correo" value="{{ usuario_editar.correo|default:'' }}" required style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text);">
+                </div>
+                <div>
+                    <label style="font-size: 13px; color: var(--text);">Contraseña {% if request.GET.action == 'editar' %}(Dejar en blanco para no cambiar){% endif %}</label>
+                    <input type="password" name="contrasena" {% if request.GET.action == 'nuevo' %}required{% endif %} style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text);">
+                </div>
+                
+                <!-- COMBOBOX CARGO -->
+                <div>
+                    <label style="font-size: 13px; color: var(--text);">Cargo</label>
+                    <select name="id_cargo" required style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text);">
+                        <option value="">Seleccione un cargo...</option>
+                        {% for c in cargos %}
+                            <option value="{{ c.id_cargo }}" {% if usuario_editar.id_cargo == c.id_cargo %}selected{% endif %}>{{ c.nombre_cargo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- COMBOBOX ROL -->
+                <div>
+                    <label style="font-size: 13px; color: var(--text);">Rol</label>
+                    <select name="id_rol" required style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text);">
+                        <option value="">Seleccione un rol...</option>
+                        {% for r in roles %}
+                            <option value="{{ r.id_rol }}" {% if usuario_editar.id_rol == r.id_rol %}selected{% endif %}>{{ r.nombre_rol }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-size: 13px; color: var(--text);">Estado</label>
+                    <select name="estado" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text);">
+                        <option value="True" {% if usuario_editar.estado %}selected{% endif %}>Activo</option>
+                        <option value="False" {% if not usuario_editar.estado and usuario_editar %}selected{% endif %}>Inactivo</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;">Guardar</button>
+                <a href="{% url 'admin_usuarios' %}" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- TABLA DE USUARIOS -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px; text-align: left;">
+            <thead>
+                <tr style="background-color: var(--bg); border-bottom: 2px solid var(--card-border);">
+                    <th style="padding: 12px; color: var(--welcome-title);">ID</th>
+                    <th style="padding: 12px; color: var(--welcome-title);">Nombre Completo</th>
+                    <th style="padding: 12px; color: var(--welcome-title);">Correo</th>
+                    <th style="padding: 12px; color: var(--welcome-title);">Rol</th>
+                    <th style="padding: 12px; color: var(--welcome-title);">Estado</th>
+                    <th style="padding: 12px; color: var(--welcome-title); text-align: center;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr style="border-bottom: 1px solid var(--card-border); font-size: 14px;">
+                    <td style="padding: 12px;">{{ u.id_usuario }}</td>
+                    <td style="padding: 12px;">{{ u.nombre }} {{ u.apellido }}</td>
+                    <td style="padding: 12px;">{{ u.correo }}</td>
+                    <td style="padding: 12px;">
+                        {% if u.id_rol == 1 %}
+                            <span style="background: #ffe4b5; color: #b35c00; padding: 4px 8px; border-radius: 4px; font-weight: bold;">Admin</span>
+                        {% elif u.id_rol == 2 %}
+                            <span style="background: #e6f2ff; color: #0066cc; padding: 4px 8px; border-radius: 4px; font-weight: bold;">Encargado</span>
+                        {% else %}
+                            <span style="background: #f2f2f2; color: #555; padding: 4px 8px; border-radius: 4px; font-weight: bold;">Coordinador</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if u.estado %}
+                            <span style="color: #28a745; font-weight: bold;">Activo</span>
+                        {% else %}
+                            <span style="color: #dc3545; font-weight: bold;">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; text-align: center; white-space: nowrap;">
+                        <a href="?action=editar&id={{ u.id_usuario }}" style="color: #0066cc; text-decoration: none; margin-right: 10px;" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        
+                        <form action="{% url 'eliminar_usuario' u.id_usuario %}" method="POST" style="display:inline;" onsubmit="return confirm('¿Estás seguro de eliminar este usuario?');">
+                            {% csrf_token %}
+                            <button type="submit" style="background: none; border: none; color: #dc3545; cursor: pointer; padding: 0;" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding: 20px; text-align: center; color: var(--welcome-text);">
+                        No hay usuarios registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

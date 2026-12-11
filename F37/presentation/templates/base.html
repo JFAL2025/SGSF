@@ -1,0 +1,353 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SGSF{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f2f2f2;
+            --text: #2b2b2b;
+            --sidebar-bg: #ffffff;
+            --sidebar-border: #e0e0e0;
+            --sidebar-text: #444;
+            --sidebar-hover-bg: #fff3d9;
+            --sidebar-hover-text: #b35c00;
+            --card-bg: #ffffff;
+            --card-border: #ececec;
+            --card-shadow: rgba(0, 0, 0, 0.06);
+            --welcome-bg: #ffffff;
+            --welcome-text: #555;
+            --welcome-title: #b35c00;
+            --card-text: #777;
+        }
+
+        body.dark {
+            --bg: #2b2b2b;
+            --text: #eeeeee;
+            --sidebar-bg: #333333;
+            --sidebar-border: #444;
+            --sidebar-text: #dddddd;
+            --sidebar-hover-bg: #ffb300;
+            --sidebar-hover-text: #1a1a1a;
+            --card-bg: #3a3a3a;
+            --card-border: #4a4a4a;
+            --card-shadow: rgba(0, 0, 0, 0.35);
+            --welcome-bg: #3a3a3a;
+            --welcome-text: #cccccc;
+            --welcome-title: #ffb300;
+            --card-text: #bbbbbb;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body {
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .topbar {
+            height: 60px;
+            background: linear-gradient(135deg, #ff8c00, #ffb300);
+            color: #1a1a1a;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 25px;
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            box-shadow: 0 2px 10px rgba(255, 140, 0, 0.25);
+        }
+        .topbar .logo { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .topbar .top-actions { display: flex; gap: 10px; align-items: center; }
+        .topbar .top-actions a,
+        .topbar .top-actions button,
+        .topbar .top-actions form button {
+            color: #1a1a1a; text-decoration: none;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 8px 14px; border-radius: 6px;
+            font-size: 14px; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 6px;
+            transition: background 0.2s;
+            border: none; cursor: pointer; font-family: inherit;
+        }
+        .topbar .top-actions a:hover,
+        .topbar .top-actions button:hover,
+        .topbar .top-actions form button:hover { background: rgba(0, 0, 0, 0.2); }
+
+        .sidebar {
+            width: 240px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            position: fixed; top: 60px; bottom: 0; left: 0;
+            padding: 20px 0; overflow-y: auto;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .sidebar h3 {
+            font-size: 12px; text-transform: uppercase;
+            color: #d97a00; padding: 0 22px;
+            margin-bottom: 10px; letter-spacing: 1px;
+        }
+        .sidebar nav a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 22px; color: var(--sidebar-text);
+            text-decoration: none; font-size: 14px;
+            border-left: 3px solid transparent;
+            transition: background 0.15s, color 0.15s;
+        }
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background: var(--sidebar-hover-bg);
+            color: var(--sidebar-hover-text);
+            border-left: 3px solid #ff8c00;
+            font-weight: 600;
+        }
+        .sidebar nav a i { width: 18px; text-align: center; }
+
+        /* ESPACIO Y RECTANGULO CENTRAL */
+        .main {
+            margin-top: 60px;
+            margin-left: 240px;
+            padding: 40px; /* Espacio exterior */
+            min-height: calc(100vh - 60px);
+        }
+
+        .content-box {
+            background: var(--welcome-bg);
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+            border: 1px solid var(--card-border);
+            min-height: 80vh;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .welcome {
+            border-bottom: 2px solid var(--card-border);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .welcome h2 { color: var(--welcome-title); margin-bottom: 6px; }
+        .welcome p { color: var(--welcome-text); }
+
+        /* ESTILOS DE LAS TARJETAS PEQUEÑAS (BORRADOR) */
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px; /* Espacio entre botones */
+            margin-top: 20px;
+        }
+
+        .card {
+            background: var(--bg);
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px var(--card-shadow);
+            border: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 150px; /* Ancho fijo tipo borrador */
+            height: 50px; /* Altura fija tipo borrador */
+            cursor: pointer;
+            text-align: left;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: #ffb300;
+            box-shadow: 0 5px 15px rgba(255, 140, 0, 0.15);
+        }
+
+        .card i {
+            font-size: 20px;
+            color: #ff8c00;
+        }
+
+        .card h3 {
+            font-size: 13px;
+            color: var(--welcome-title);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .card p {
+            display: none; /* Ocultamos el texto secundario para mantener la forma pequeña */
+        }
+
+        /* ESTILOS DE LA ALERTA ANIMADA */
+        .custom-alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px); /* Empieza escondida arriba */
+            background: #28a745;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Efecto rebote */
+        }
+
+        .custom-alert.show {
+            transform: translateX(-50%) translateY(0); /* Baja al centro */
+            opacity: 1;
+        }
+
+        .custom-alert i {
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ALERTA ANIMADA (OCULTA POR DEFECTO) -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="custom-alert" id="customAlert">
+                <i class="fas fa-check-circle"></i>
+                <span>{{ message }}</span>
+            </div>
+            <script>
+                // Mostramos la alerta un instante después de cargar
+                setTimeout(() => {
+                    document.getElementById('customAlert').classList.add('show');
+                }, 100);
+
+                // La ocultamos a los 3.5 segundos
+                setTimeout(() => {
+                    const alerta = document.getElementById('customAlert');
+                    if (alerta) {
+                        alerta.classList.remove('show');
+                    }
+                }, 3500);
+            </script>
+        {% endfor %}
+    {% endif %}
+
+    <header class="topbar">
+        <div class="logo"><i class="fas fa-shield-halved"></i> SGSF</div>
+        <div class="top-actions">
+            <button type="button" id="themeToggle" title="Cambiar tema">
+                <i class="fas fa-moon" id="themeIcon"></i>
+                <span id="themeLabel">Oscuro</span>
+            </button>
+            <a href="{% url 'notificaciones' %}" style="position: relative;">
+                <i class="fas fa-bell"></i> Notificaciones
+                {% if total_pendientes > 0 %}
+                    <span style="
+                        position: absolute;
+                        top: -5px;
+                        right: -5px;
+                        background: #dc3545;
+                        color: white;
+                        border-radius: 50%;
+                        padding: 2px 6px;
+                        font-size: 10px;
+                        font-weight: bold;
+                        box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+                    ">
+                        {{ total_pendientes }}
+                    </span>
+                {% endif %}
+            </a>
+            <a href="#"><i class="fas fa-user"></i> {{ usuario|default:"admin" }}</a>
+
+            <!-- FORMULARIO DE LOGOUT POR POST -->
+            <form action="{% url 'logout' %}" method="post" style="display:inline; margin:0; padding:0;">
+                {% csrf_token %}
+                <button type="submit">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <aside class="sidebar">
+        <h3>Menú Principal</h3>
+        <nav>
+            <a href="{% url 'usuario_panel' %}" class="{% if request.resolver_match.url_name == 'usuario_panel' %}active{% endif %}">
+                <i class="fas fa-home"></i> Inicio
+            </a>
+<a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+    <i class="fas fa-gauge-high"></i> Dashboard
+</a>           
+ <a href="#"><i class="fas fa-file-invoice"></i> Documentos</a>
+
+            <!-- SOLO PARA ENCARGADOS (2) Y ADMINISTRADORES (1) -->
+            {% if request.session.id_rol == 1 or request.session.id_rol == 2 %}
+                <a href="{% url 'reportes' %}" class="{% if request.resolver_match.url_name == 'reportes' %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i> Reportes
+                </a>
+            {% endif %}
+
+            <!-- SOLO PARA ADMINISTRADORES (1) -->
+            {% if request.session.id_rol == 1 %}
+                <a href="{% url 'admin_usuarios' %}" class="{% if request.resolver_match.url_name == 'admin_usuarios' %}active{% endif %}">
+                    <i class="fas fa-users-cog"></i> Gestión Usuarios
+                </a>
+                <a href="#" class="{% if request.resolver_match.url_name == 'configuracion' %}active{% endif %}">
+                    <i class="fas fa-cog"></i> Configuración
+                </a>
+            {% endif %}
+        </nav>
+
+        <h3 style="margin-top: 30px;">Soporte</h3>
+        <nav>
+            <a href="#"><i class="fas fa-question-circle"></i> Ayuda</a>
+            <a href="#"><i class="fas fa-info-circle"></i> Acerca de</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="content-box">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const body = document.body;
+            const toggle = document.getElementById('themeToggle');
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    body.classList.add('dark');
+                    icon.classList.replace('fa-moon', 'fa-sun');
+                    label.textContent = 'Claro';
+                } else {
+                    body.classList.remove('dark');
+                    icon.classList.replace('fa-sun', 'fa-moon');
+                    label.textContent = 'Oscuro';
+                }
+            }
+            const saved = localStorage.getItem('sgsfTheme') || 'light';
+            applyTheme(saved);
+            toggle.addEventListener('click', function () {
+                const next = body.classList.contains('dark') ? 'light' : 'dark';
+                applyTheme(next);
+                localStorage.setItem('sgsfTheme', next);
+            });
+        })();
+    </script>
+
+    <!-- SCRIPT PARA EVITAR QUE EL BOTÓN "ATRÁS" MUESTRE EL PANEL SIN SESIÓN -->
+    <script>
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                window.location.reload();
+            }
+        });
+    </script>
+</body>
+</html>

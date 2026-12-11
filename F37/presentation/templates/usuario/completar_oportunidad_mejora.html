@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Completar Oportunidad de Mejora - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome" style="margin-bottom: 15px;">
+        <h2>Completar Oportunidad de Mejora #{{ om.id_om }}</h2>
+        <p>Rellena las acciones a tomar y la verificación de eficacia.</p>
+    </div>
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 15px;">
+        {% csrf_token %}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start;">
+            
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Acción y Verificación</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Acciones a Tomar</label>
+                        <textarea name="acciones_a_tomar_om" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;">{{ om.acciones_a_tomar_om|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Fecha de Aplicación de la OM</label>
+                        <input type="date" name="fecha_aplicacion_om" value="{{ om.fecha_aplicacion_om|default:'' }}" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Método de Verificación de Eficacia</label>
+                        <textarea name="metodo_verificacion_eficacia_om" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;">{{ om.metodo_verificacion_eficacia_om|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Criterio de Eficacia</label>
+                        <textarea name="criterio_eficacia_om" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;">{{ om.criterio_eficacia_om|default:"" }}</textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Resultado de Eficacia</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Verificador de Eficacia Designado</label>
+                        <input type="text" name="verificador_eficacia_designado" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Fecha de Verificación de Eficacia</label>
+                        <input type="date" name="fecha_verificacion_eficacia_om" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Resultado de la Verificación de Eficacia</label>
+                        <textarea name="resultado_verificacion_eficacia_om" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Justificación del Resultado de Eficacia</label>
+                        <textarea name="justificacion_resultado_eficacia_om" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
+            <a href="{% url 'usuario_panel' %}" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Cancelar</a>
+            <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;">Guardar y Finalizar</button>
+        </div>
+    </form>
+{% endblock %}

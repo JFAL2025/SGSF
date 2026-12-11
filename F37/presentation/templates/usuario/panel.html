@@ -1,0 +1,799 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel General - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome">
+        <h2>Bienvenido, {{ usuario }}</h2>
+        <p>Este es tu panel general del Sistema de Gestión SGSF.</p>
+    </div>
+
+    <!-- SI ES ADMINISTRADOR (id_rol == 1): MOSTRAR BOTONES Y RESUMEN DEL SISTEMA -->
+    {% if request.session.id_rol == 1 %}
+        <style>
+            .admin-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 16px;
+                margin-bottom: 24px;
+            }
+            .admin-btn {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 18px 20px;
+                background: var(--bg);
+                border: 1px solid var(--card-border);
+                border-left: 4px solid var(--acento, #ff8c00);
+                border-radius: 10px;
+                text-decoration: none;
+                color: var(--text);
+                box-shadow: 0 3px 10px var(--card-shadow);
+                transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+                cursor: pointer;
+            }
+            .admin-btn:hover {
+                transform: translateY(-3px);
+                border-color: #ff8c00;
+                border-left-color: #ffb300;
+                box-shadow: 0 8px 18px rgba(255, 140, 0, 0.18);
+            }
+            .admin-icon {
+                width: 44px;
+                height: 44px;
+                min-width: 44px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 20px;
+                background: rgba(255, 140, 0, 0.14);
+                color: var(--acento, #ff8c00);
+            }
+            .admin-label {
+                font-size: 14px;
+                font-weight: 700;
+                letter-spacing: 0.3px;
+                color: var(--welcome-title);
+                margin: 0;
+                line-height: 1.25;
+            }
+            .admin-sub {
+                font-size: 12px;
+                color: var(--welcome-text);
+                margin-top: 3px;
+            }
+            .admin-stats {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 14px;
+                margin-top: 10px;
+            }
+            .admin-stat-card {
+                background: var(--welcome-bg);
+                border: 1px solid var(--card-border);
+                border-radius: 10px;
+                padding: 16px 18px;
+                box-shadow: 0 3px 10px var(--card-shadow);
+            }
+            .admin-stat-num {
+                font-size: 24px;
+                font-weight: 800;
+                color: #ff8c00;
+                line-height: 1.1;
+            }
+            .admin-stat-title {
+                font-size: 12px;
+                color: var(--welcome-text);
+                margin-top: 6px;
+                text-transform: uppercase;
+                font-weight: 600;
+            }
+        </style>
+
+        <div class="admin-grid">
+            <a href="{% url 'admin_clases' %}" class="admin-btn" style="--acento: #ff8c00;">
+                <div class="admin-icon">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div>
+                    <p class="admin-label">ADMIN CLASES</p>
+                    <div class="admin-sub">Gestionar clases de riesgo</div>
+                </div>
+            </a>
+
+            <a href="{% url 'admin_peligros' %}" class="admin-btn" style="--acento: #ffb300;">
+                <div class="admin-icon">
+                    <i class="fas fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <p class="admin-label">ADMIN PELIGROS</p>
+                    <div class="admin-sub">Gestionar catálogo de peligros</div>
+                </div>
+            </a>
+
+            <a href="{% url 'admin_usuarios' %}" class="admin-btn" style="--acento: #f59e0b;">
+                <div class="admin-icon">
+                    <i class="fas fa-users-cog"></i>
+                </div>
+                <div>
+                    <p class="admin-label">GESTIÓN DE USUARIOS</p>
+                    <div class="admin-sub">Administrar cuentas y roles</div>
+                </div>
+            </a>
+
+            <a href="{% url 'dashboard' %}" class="admin-btn" style="--acento: #ff8c00;">
+                <div class="admin-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div>
+                    <p class="admin-label">DASHBOARD Y AGENTE</p>
+                    <div class="admin-sub">Métricas y análisis SGSF</div>
+                </div>
+            </a>
+        </div>
+
+        <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid var(--card-border);">
+            <h3 style="color: var(--welcome-title); font-size: 17px; margin-bottom: 14px;">
+                <i class="fas fa-server" style="color: #ff8c00;"></i> Panorama General del Sistema
+            </h3>
+            <div class="admin-stats">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-num">{{ total_usuarios|default:"—" }}</div>
+                    <div class="admin-stat-title">Usuarios Registrados</div>
+                </div>
+                <div class="admin-stat-card">
+                    <div class="admin-stat-num">{{ total_clases|default:"—" }}</div>
+                    <div class="admin-stat-title">Clases Activas</div>
+                </div>
+                <div class="admin-stat-card">
+                    <div class="admin-stat-num">{{ total_peligros|default:"—" }}</div>
+                    <div class="admin-stat-title">Peligros Registrados</div>
+                </div>
+                <div class="admin-stat-card">
+                    <div class="admin-stat-num">{{ total_registros_sistema|default:"—" }}</div>
+                    <div class="admin-stat-title">Registros SGSF</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- SI ES COORDINADOR (id_rol == 3): MOSTRAR TABS -->
+    {% if request.session.id_rol == 3 %}
+        
+        <!-- BOTONES DE PESTAÑAS -->
+        <div style="display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 2px solid var(--card-border); padding-bottom: 10px; flex-wrap: wrap;">
+            <button onclick="mostrarTab('reportes')" id="btn-reportes" style="background: var(--welcome-title); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; transition: background 0.2s;">
+                <i class="fas fa-exclamation-triangle"></i> Reportes de Riesgo
+            </button>
+            <button onclick="mostrarTab('lecciones')" id="btn-lecciones" style="background: var(--bg); color: var(--text); border: 1px solid var(--card-border); padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; transition: background 0.2s;">
+                <i class="fas fa-book-open"></i> Lecciones Aprendidas
+            </button>
+            <button onclick="mostrarTab('snc')" id="btn-snc" style="background: var(--bg); color: var(--text); border: 1px solid var(--card-border); padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; transition: background 0.2s;">
+                <i class="fas fa-box-open"></i> Salidas No Conformes
+            </button>
+            <button onclick="mostrarTab('planes')" id="btn-planes" style="background: var(--bg); color: var(--text); border: 1px solid var(--card-border); padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; transition: background 0.2s;">
+                <i class="fas fa-sync-alt"></i> Planes de Cambio
+            </button>
+            <button onclick="mostrarTab('no_conformidades')" id="btn-no_conformidades" style="background: var(--bg); color: var(--text); border: 1px solid var(--card-border); padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; transition: background 0.2s;">
+                <i class="fas fa-times-circle"></i> No Conformidades
+            </button>
+            <button onclick="mostrarTab('oportunidades')" id="btn-oportunidades" style="background: var(--bg); color: var(--text); border: 1px solid var(--card-border); padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; transition: background 0.2s;">
+                <i class="fas fa-lightbulb"></i> Oportunidades de Mejora
+            </button>
+        </div>
+
+        <!-- CONTENIDO DE REPORTES -->
+        <div id="tab-reportes">
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-clock" style="color: #ffc107;"></i> Reportes Pendientes
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 30px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Riesgo</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Nivel Inicial</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in reportes_pendientes %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ r.id_reporte_riesgo }}</td>
+                            <td style="padding: 15px;">{{ r.riesgos|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">
+                                <span style="background: #fff3d9; color: #b35c00; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 12px;">
+                                    {{ r.nivel_riesgo_inicial }}
+                                </span>
+                            </td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="{% url 'completar_reporte' r.id_reporte_riesgo %}" style="background: #007bff; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-edit"></i> Rellenar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 10px; display: block; color: #28a745;"></i>No hay reportes pendientes.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-check-circle" style="color: #28a745;"></i> Reportes Finalizados
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Riesgo</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Nivel Residual</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in reportes_completados %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ r.id_reporte_riesgo }}</td>
+                            <td style="padding: 15px;">{{ r.riesgos|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">
+                                <span style="background: #d4edda; color: #155724; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 12px;">
+                                    {{ r.nivel_riesgo_residual }}
+                                </span>
+                            </td>
+                            <td style="padding: 15px; text-align: center;">
+                                <span style="color: #28a745; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-check"></i> Finalizado
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>Aún no hay reportes finalizados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CONTENIDO DE LECCIONES -->
+        <div id="tab-lecciones" style="display: none;">
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-clock" style="color: #ffc107;"></i> Lecciones Pendientes
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 30px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Situación</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Impacto</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in lecciones_pendientes %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ l.id_leccion }}</td>
+                            <td style="padding: 15px;">{{ l.descripcion_situacion|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">{{ l.impacto_situacion|truncatechars:40|default:"Sin impacto" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="{% url 'completar_leccion' l.id_leccion %}" style="background: #007bff; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-edit"></i> Rellenar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 10px; display: block; color: #28a745;"></i>No hay lecciones pendientes.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-check-circle" style="color: #28a745;"></i> Lecciones Finalizadas
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Situación</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Acción Tomada</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in lecciones_completadas %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ l.id_leccion }}</td>
+                            <td style="padding: 15px;">{{ l.descripcion_situacion|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">{{ l.accion_a_tomar|truncatechars:40|default:"Sin acción" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <span style="color: #28a745; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-check"></i> Finalizado
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>Aún no hay lecciones finalizadas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CONTENIDO DE SNC -->
+        <div id="tab-snc" style="display: none;">
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-clock" style="color: #ffc107;"></i> SNC Pendientes
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 30px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Situación</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Impacto</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in snc_pendientes %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ s.id_snc }}</td>
+                            <td style="padding: 15px;">{{ s.descripcion_situacion_snc|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">{{ s.impacto_situacion_snc|truncatechars:40|default:"Sin impacto" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="{% url 'completar_salida_no_conforme' s.id_snc %}" style="background: #007bff; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-edit"></i> Rellenar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 10px; display: block; color: #28a745;"></i>No hay SNC pendientes.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-check-circle" style="color: #28a745;"></i> SNC Finalizadas
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Situación</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Acción Tomada</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in snc_completadas %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ s.id_snc }}</td>
+                            <td style="padding: 15px;">{{ s.descripcion_situacion_snc|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">{{ s.accion_a_tomar_snc|truncatechars:40|default:"Sin acción" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <span style="color: #28a745; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-check"></i> Finalizado
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>Aún no hay SNC finalizadas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CONTENIDO DE PLANES DE CAMBIO -->
+        <div id="tab-planes" style="display: none;">
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-clock" style="color: #ffc107;"></i> Planes Pendientes
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 30px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Proyecto</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Objetivo</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in planes_pendientes %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ p.id_plan_cambio }}</td>
+                            <td style="padding: 15px;">{{ p.nombre_proyecto|truncatechars:40|default:"Sin proyecto" }}</td>
+                            <td style="padding: 15px;">{{ p.objetivo|truncatechars:40|default:"Sin objetivo" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="{% url 'completar_plan_cambio' p.id_plan_cambio %}" style="background: #007bff; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-edit"></i> Rellenar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 10px; display: block; color: #28a745;"></i>No hay planes pendientes.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-check-circle" style="color: #28a745;"></i> Planes Finalizados
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Proyecto</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Resultado</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in planes_completados %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ p.id_plan_cambio }}</td>
+                            <td style="padding: 15px;">{{ p.nombre_proyecto|truncatechars:40|default:"Sin proyecto" }}</td>
+                            <td style="padding: 15px;">{{ p.resultado_verificacion_eficacia|truncatechars:40|default:"Sin resultado" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <span style="color: #28a745; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-check"></i> Finalizado
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>Aún no hay planes finalizados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CONTENIDO DE NO CONFORMIDADES -->
+        <div id="tab-no_conformidades" style="display: none;">
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-clock" style="color: #ffc107;"></i> No Conformidades Pendientes
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 30px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Descripción</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Causa Raíz</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for n in nc_pendientes %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ n.id_nc }}</td>
+                            <td style="padding: 15px;">{{ n.descripcion_nc|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">{{ n.causa_raiz|truncatechars:40|default:"Sin causa" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="{% url 'completar_no_conformidad' n.id_nc %}" style="background: #007bff; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-edit"></i> Rellenar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 10px; display: block; color: #28a745;"></i>No hay No Conformidades pendientes.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-check-circle" style="color: #28a745;"></i> No Conformidades Finalizadas
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Descripción</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Resultado</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for n in nc_completadas %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ n.id_nc }}</td>
+                            <td style="padding: 15px;">{{ n.descripcion_nc|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">{{ n.resultado_verificacion_eficacia|truncatechars:40|default:"Sin resultado" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <span style="color: #28a745; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-check"></i> Finalizado
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>Aún no hay No Conformidades finalizadas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CONTENIDO DE OPORTUNIDADES DE MEJORA -->
+        <div id="tab-oportunidades" style="display: none;">
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-clock" style="color: #ffc107;"></i> Oportunidades Pendientes
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 30px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Descripción</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Beneficios</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in om_pendientes %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ o.id_om }}</td>
+                            <td style="padding: 15px;">{{ o.descripcion_om|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">{{ o.beneficios_esperados_om|truncatechars:40|default:"Sin beneficios" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="{% url 'completar_oportunidad_mejora' o.id_om %}" style="background: #007bff; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-edit"></i> Rellenar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 10px; display: block; color: #28a745;"></i>No hay oportunidades pendientes.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: var(--welcome-title); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-check-circle" style="color: #28a745;"></i> Oportunidades Finalizadas
+            </h3>
+            <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--bg);">
+                        <tr>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Descripción</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Resultado</th>
+                            <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in om_completadas %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: bold; color: var(--welcome-title);">#{{ o.id_om }}</td>
+                            <td style="padding: 15px;">{{ o.descripcion_om|truncatechars:40|default:"Sin descripción" }}</td>
+                            <td style="padding: 15px;">{{ o.resultado_verificacion_eficacia_om|truncatechars:40|default:"Sin resultado" }}</td>
+                            <td style="padding: 15px; text-align: center;">
+                                <span style="color: #28a745; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-check"></i> Finalizado
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="padding: 30px; text-align: center; color: var(--welcome-text);"><i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>Aún no hay oportunidades finalizadas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SCRIPT PARA LAS PESTAÑAS -->
+        <script>
+            function mostrarTab(tabName) {
+                document.getElementById('tab-reportes').style.display = 'none';
+                document.getElementById('tab-lecciones').style.display = 'none';
+                document.getElementById('tab-snc').style.display = 'none';
+                document.getElementById('tab-planes').style.display = 'none';
+                document.getElementById('tab-no_conformidades').style.display = 'none';
+                document.getElementById('tab-oportunidades').style.display = 'none';
+
+                document.getElementById('btn-reportes').style.background = 'var(--bg)';
+                document.getElementById('btn-reportes').style.color = 'var(--text)';
+                document.getElementById('btn-lecciones').style.background = 'var(--bg)';
+                document.getElementById('btn-lecciones').style.color = 'var(--text)';
+                document.getElementById('btn-snc').style.background = 'var(--bg)';
+                document.getElementById('btn-snc').style.color = 'var(--text)';
+                document.getElementById('btn-planes').style.background = 'var(--bg)';
+                document.getElementById('btn-planes').style.color = 'var(--text)';
+                document.getElementById('btn-no_conformidades').style.background = 'var(--bg)';
+                document.getElementById('btn-no_conformidades').style.color = 'var(--text)';
+                document.getElementById('btn-oportunidades').style.background = 'var(--bg)';
+                document.getElementById('btn-oportunidades').style.color = 'var(--text)';
+
+                document.getElementById('tab-' + tabName).style.display = 'block';
+
+                document.getElementById('btn-' + tabName).style.background = 'var(--welcome-title)';
+                document.getElementById('btn-' + tabName).style.color = 'white';
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+                mostrarTab('reportes');
+            });
+        </script>
+    {% endif %}
+
+    <!-- SI ES ENCARGADO (id_rol == 2): MOSTRAR BOTONES -->
+    {% if request.session.id_rol == 2 %}
+        <style>
+            .encargado-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 16px;
+                margin-bottom: 10px;
+            }
+            .encargado-btn {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 18px 20px;
+                background: var(--bg);
+                border: 1px solid var(--card-border);
+                border-left: 4px solid var(--acento, #ff8c00);
+                border-radius: 10px;
+                text-decoration: none;
+                color: var(--text);
+                box-shadow: 0 3px 10px var(--card-shadow);
+                transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+                cursor: pointer;
+            }
+            .encargado-btn:hover {
+                transform: translateY(-3px);
+                border-color: #ff8c00;
+                border-left-color: #ffb300;
+                box-shadow: 0 8px 18px rgba(255, 140, 0, 0.18);
+            }
+            .encargado-icon {
+                width: 44px;
+                height: 44px;
+                min-width: 44px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 20px;
+                background: rgba(255, 140, 0, 0.14);
+                color: var(--acento, #ff8c00);
+            }
+            .encargado-label {
+                font-size: 14px;
+                font-weight: 700;
+                letter-spacing: 0.3px;
+                color: var(--welcome-title);
+                margin: 0;
+                line-height: 1.25;
+            }
+            .encargado-sub {
+                font-size: 12px;
+                color: var(--welcome-text);
+                margin-top: 3px;
+            }
+        </style>
+
+        <div class="encargado-grid">
+            <a href="{% url 'nuevo_reporte_riesgo' %}" class="encargado-btn" style="--acento: #ff8c00;">
+                <div class="encargado-icon">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <div>
+                    <p class="encargado-label">REPORTE RIESGO</p>
+                    <div class="encargado-sub">Iniciar evaluación</div>
+                </div>
+            </a>
+
+            <a href="{% url 'nuevo_plan_cambio' %}" class="encargado-btn" style="--acento: #ffb300;">
+                <div class="encargado-icon">
+                    <i class="fas fa-arrows-rotate"></i>
+                </div>
+                <div>
+                    <p class="encargado-label">PLAN DE CAMBIOS</p>
+                    <div class="encargado-sub">Registrar modificación</div>
+                </div>
+            </a>
+
+            <a href="{% url 'nueva_oportunidad_mejora' %}" class="encargado-btn" style="--acento: #ffc107;">
+                <div class="encargado-icon" style="background: rgba(255, 193, 7, 0.14); color: #ffc107;">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div>
+                    <p class="encargado-label">OPORTUNIDAD DE MEJORA</p>
+                    <div class="encargado-sub">Identificar mejora</div>
+                </div>
+            </a>
+
+            <a href="{% url 'nueva_leccion_aprendida' %}" class="encargado-btn" style="--acento: #ff8c00;">
+                <div class="encargado-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <p class="encargado-label">LECCIONES APRENDIDAS</p>
+                    <div class="encargado-sub">Documentar experiencia</div>
+                </div>
+            </a>
+
+            <a href="{% url 'nueva_no_conformidad' %}" class="encargado-btn" style="--acento: #ef4444;">
+                <div class="encargado-icon" style="background: rgba(239, 68, 68, 0.14); color: #ef4444;">
+                    <i class="fas fa-file-circle-xmark"></i>
+                </div>
+                <div>
+                    <p class="encargado-label">NO CONFORMIDAD</p>
+                    <div class="encargado-sub">Reportar desvío</div>
+                </div>
+            </a>
+
+            <a href="{% url 'nueva_salida_no_conforme' %}" class="encargado-btn" style="--acento: #ffb300;">
+                <div class="encargado-icon">
+                    <i class="fas fa-dolly"></i>
+                </div>
+                <div>
+                    <p class="encargado-label">SALIDAS NO CONFORME</p>
+                    <div class="encargado-sub">Controlar producto/servicio</div>
+                </div>
+            </a>
+        </div>
+
+        <div style="margin-top: 35px; padding-top: 25px; border-top: 2px solid var(--card-border);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+                <div>
+                    <h3 style="color: var(--welcome-title); font-size: 17px; margin-bottom: 4px;">
+                        <i class="fas fa-list-check" style="color: #ff8c00;"></i> Registros Creados por Ti
+                    </h3>
+                    <p style="color: var(--welcome-text); font-size: 13px;">
+                        Total registrados: <strong style="color: var(--welcome-title);">{{ mis_registros|length }}</strong>
+                    </p>
+                </div>
+                <a href="{% url 'dashboard' %}" style="background: linear-gradient(135deg, #ff8c00, #ffb300); color: #1a1a1a; padding: 9px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-chart-pie"></i> Ver Dashboard Completo
+                </a>
+            </div>
+
+            <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 10px; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--card-border);">
+                            <th style="padding: 12px 15px; font-size: 12px; color: var(--welcome-title); text-transform: uppercase;">Tipo</th>
+                            <th style="padding: 12px 15px; font-size: 12px; color: var(--welcome-title); text-transform: uppercase;">Descripción</th>
+                            <th style="padding: 12px 15px; font-size: 12px; color: var(--welcome-title); text-transform: uppercase;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in mis_registros %}
+                        <tr style="border-bottom: 1px solid var(--card-border);">
+                            <td style="padding: 12px 15px; font-weight: 600;">{{ item.tipo }}</td>
+                            <td style="padding: 12px 15px;">{{ item.detalle|truncatechars:55 }}</td>
+                            <td style="padding: 12px 15px;">
+                                {% if item.estado == "Finalizado" %}
+                                    <span style="background: #d4edda; color: #155724; padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: 700;">Finalizado</span>
+                                {% else %}
+                                    <span style="background: #fff3d9; color: #b35c00; padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: 700;">En Ejecución</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" style="padding: 20px; text-align: center; color: var(--welcome-text);">
+                                Aún no has creado registros. Usa las tarjetas de arriba para iniciar uno.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

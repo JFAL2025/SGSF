@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Nueva No Conformidad - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome" style="margin-bottom: 15px;">
+        <h2>Nueva No Conformidad</h2>
+        <p>Registra la descripción, causa raíz, acciones y criterios de eficacia.</p>
+    </div>
+
+    <form method="POST" action="{% url 'nueva_no_conformidad' %}" style="display: flex; flex-direction: column; gap: 15px;">
+        {% csrf_token %}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start;">
+            
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Datos de la NC</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Descripción de la NC</label>
+                        <textarea name="descripcion_nc" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Causa Raíz</label>
+                        <textarea name="causa_raiz" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Acción a Tomar</label>
+                        <textarea name="accion_a_tomar_nc" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Acciones Correctivas</label>
+                        <textarea name="acciones_correctivas" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Verificación</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Responsable de la Verificación</label>
+                        <input type="text" name="responsable_verificacion_nc" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Método de Verificación de Eficacia</label>
+                        <textarea name="metodo_verificacion_eficacia" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Criterio de Eficacia</label>
+                        <textarea name="criterio_eficacia_nc" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Fecha Límite de Verificación</label>
+                        <input type="date" name="fecha_limite_verificacion" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+            <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Asignación</legend>
+            <div>
+                <label style="font-size: 12px;">Asignar a Coordinador (Obligatorio)</label>
+                <select name="id_coordinador_asignado" required style="width: 100%; padding: 6px; margin-top: 2px; border-radius: 4px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text);">
+                    <option value="">Seleccione un coordinador...</option>
+                    {% for c in coordinadores %}
+                        <option value="{{ c.id_usuario }}">{{ c.nombre }} {{ c.apellido }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </fieldset>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
+            <a href="{% url 'usuario_panel' %}" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Cancelar</a>
+            <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;">Guardar NC</button>
+        </div>
+    </form>
+{% endblock %}

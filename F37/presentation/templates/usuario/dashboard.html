@@ -1,0 +1,626 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SGSF{% endblock %}
+
+{% block content %}
+    <style>
+        @media print {
+            .topbar,
+            .sidebar,
+            .no-print {
+                display: none !important;
+            }
+
+            .main {
+                margin: 0 !important;
+                padding: 0 !important;
+                min-height: auto !important;
+            }
+
+            .content-box {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 10px !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                min-height: auto !important;
+            }
+
+            .fila-registro[style*="display: none"] {
+                display: none !important;
+            }
+
+            table {
+                page-break-inside: auto;
+            }
+
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+        }
+    </style>
+
+    <div class="welcome" style="display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;">
+        <div>
+            <h2>Dashboard de Registros</h2>
+            <p>Resumen visual, cuadro estadístico y consolidado de registros finalizados y en ejecución en SGSF.</p>
+        </div>
+        <button type="button" class="no-print" onclick="imprimirReporte()" style="background: linear-gradient(135deg, #ff8c00, #ffb300); color: #1a1a1a; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 3px 8px rgba(255, 140, 0, 0.25);">
+            <i class="fas fa-print"></i> Imprimir Reporte
+        </button>
+    </div>
+
+    <!-- TARJETAS RESUMEN -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px;">
+        <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 18px; box-shadow: 0 3px 8px var(--card-shadow);">
+            <div style="font-size: 12px; color: var(--welcome-text); text-transform: uppercase; font-weight: 700;">Total Registros</div>
+            <div style="font-size: 26px; font-weight: 800; color: var(--welcome-title); margin-top: 6px;">{{ total_registros|default:0 }}</div>
+        </div>
+        <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 18px; box-shadow: 0 3px 8px var(--card-shadow);">
+            <div style="font-size: 12px; color: var(--welcome-text); text-transform: uppercase; font-weight: 700;">Finalizados</div>
+            <div style="font-size: 26px; font-weight: 800; color: #28a745; margin-top: 6px;">{{ total_completados|default:0 }}</div>
+        </div>
+        <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 18px; box-shadow: 0 3px 8px var(--card-shadow);">
+            <div style="font-size: 12px; color: var(--welcome-text); text-transform: uppercase; font-weight: 700;">En Ejecución</div>
+            <div style="font-size: 26px; font-weight: 800; color: #ff8c00; margin-top: 6px;">{{ total_pendientes|default:0 }}</div>
+        </div>
+    </div>
+
+    <!-- CUADRO ESTADÍSTICO POR MÓDULO -->
+    <div style="background: var(--bg); border: 1px solid var(--card-border); border-left: 4px solid #ffb300; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px var(--card-shadow); margin-bottom: 25px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <h3 style="font-size: 15px; color: var(--welcome-title); margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-table-cells" style="color: #ff8c00;"></i> Cuadro Estadístico por Módulo
+            </h3>
+            <span style="font-size: 12px; color: var(--welcome-text);">Indicadores calculados en tiempo real sobre tus registros</span>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table id="cuadroEstadistico" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--card-border);">
+                        <th style="padding: 12px 14px; font-size: 12px; color: var(--welcome-title); text-transform: uppercase;">Módulo</th>
+                        <th style="padding: 12px 14px; font-size: 12px; color: var(--welcome-title); text-transform: uppercase; text-align: center;">Total</th>
+                        <th style="padding: 12px 14px; font-size: 12px; color: var(--welcome-title); text-transform: uppercase; text-align: center;">Finalizados</th>
+                        <th style="padding: 12px 14px; font-size: 12px; color: var(--welcome-title); text-transform: uppercase; text-align: center;">En Ejecución</th>
+                        <th style="padding: 12px 14px; font-size: 12px; color: var(--welcome-title); text-transform: uppercase; min-width: 170px;">% Avance</th>
+                        <th style="padding: 12px 14px; font-size: 12px; color: var(--welcome-title); text-transform: uppercase; text-align: center;">Total</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpoCuadroEstadistico"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- AGENTE INTELIGENTE SGSF -->
+    <div class="no-print" style="background: var(--bg); border: 1px solid var(--card-border); border-left: 4px solid #ff8c00; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px var(--card-shadow); margin-bottom: 25px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+            <h3 style="font-size: 15px; color: var(--welcome-title); margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-robot" style="color: #ff8c00;"></i> Agente Inteligente SGSF
+            </h3>
+            <button type="button" onclick="enviarConsultaAgente('resumen')" style="background: rgba(255, 140, 0, 0.16); color: #ffb300; border: 1px solid #ff8c00; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 700;">
+                <i class="fas fa-wand-magic-sparkles"></i> Generar Diagnóstico
+            </button>
+        </div>
+
+        <div id="agenteSalida" style="background: #1a1a1a; color: #f5f5f5; border: 1px solid #333; border-radius: 8px; padding: 14px; font-size: 13px; line-height: 1.5; margin-bottom: 12px;">
+            Listo para analizar tus registros de SGSF. Haz clic en <strong>Generar Diagnóstico</strong> o escribe una consulta.
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="agenteInput" placeholder="Ej. ¿cuántos registros están en ejecución, hay salidas no conforme o qué módulo tiene más carga?" onkeydown="if(event.key==='Enter') enviarConsultaAgente()" style="flex: 1; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text); font-size: 13px;">
+            <button type="button" onclick="enviarConsultaAgente()" style="background: linear-gradient(135deg, #ff8c00, #ffb300); color: #1a1a1a; border: none; padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;">
+                Consultar
+            </button>
+        </div>
+    </div>
+
+    <!-- DIAGRAMAS / GRÁFICAS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; margin-bottom: 25px;">
+        <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px var(--card-shadow);">
+            <h3 style="font-size: 14px; color: var(--welcome-title); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-chart-pie"></i> Estado General (Finalizados vs. En Ejecución)
+            </h3>
+            <div style="position: relative; height: 240px;">
+                <canvas id="chartEstadoGeneral"></canvas>
+            </div>
+        </div>
+
+        <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px var(--card-shadow);">
+            <h3 style="font-size: 14px; color: var(--welcome-title); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-chart-bar"></i> Finalizados vs. En Ejecución por Tipo
+            </h3>
+            <div style="position: relative; height: 240px;">
+                <canvas id="chartPorTipoEstado"></canvas>
+            </div>
+        </div>
+
+        <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px var(--card-shadow);">
+            <h3 style="font-size: 14px; color: var(--welcome-title); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-layer-group"></i> Carga Total por Módulo
+            </h3>
+            <div style="position: relative; height: 240px;">
+                <canvas id="chartCargaModulo"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRÁFICO DE TIEMPO POR MES Y AÑO -->
+    <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px var(--card-shadow); margin-bottom: 25px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+            <h3 style="font-size: 15px; color: var(--welcome-title); margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-chart-line" style="color: #ff8c00;"></i> Evolución Temporal por Mes y Año
+            </h3>
+
+            <div class="no-print" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <label for="filtroAnio" style="font-size: 12px; font-weight: 700; color: var(--welcome-text);">Año:</label>
+                <select id="filtroAnio" onchange="actualizarGraficoTiempo()" style="padding: 7px 12px; border-radius: 6px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text); font-weight: 600;">
+                </select>
+
+                <label for="filtroMes" style="font-size: 12px; font-weight: 700; color: var(--welcome-text);">Mes:</label>
+                <select id="filtroMes" onchange="actualizarGraficoTiempo()" style="padding: 7px 12px; border-radius: 6px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text); font-weight: 600;">
+                    <option value="todos">Todo el año (Ene - Dic)</option>
+                    <option value="0">Enero</option>
+                    <option value="1">Febrero</option>
+                    <option value="2">Marzo</option>
+                    <option value="3">Abril</option>
+                    <option value="4">Mayo</option>
+                    <option value="5">Junio</option>
+                    <option value="6">Julio</option>
+                    <option value="7">Agosto</option>
+                    <option value="8">Septiembre</option>
+                    <option value="9">Octubre</option>
+                    <option value="10">Noviembre</option>
+                    <option value="11">Diciembre</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="position: relative; height: 270px;">
+            <canvas id="chartTiempoMesAnio"></canvas>
+        </div>
+    </div>
+
+    <!-- FILTROS RÁPIDOS -->
+    <div class="no-print" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center;">
+        <button type="button" onclick="filtrarRegistros('todos')" id="filtro-todos" style="background: var(--welcome-title); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+            Todos
+        </button>
+        <button type="button" onclick="filtrarRegistros('completado')" id="filtro-completado" style="background: var(--bg); color: var(--text); border: 1px solid var(--card-border); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+            Finalizados
+        </button>
+        <button type="button" onclick="filtrarRegistros('pendiente')" id="filtro-pendiente" style="background: var(--bg); color: var(--text); border: 1px solid var(--card-border); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+            En Ejecución
+        </button>
+
+        <select id="filtroTipo" onchange="aplicarFiltros()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--card-border); background: var(--bg); color: var(--text); font-weight: 600; margin-left: auto;">
+            <option value="todos">Todos los tipos</option>
+            <option value="Reporte de Riesgo">Reporte de Riesgo</option>
+            <option value="Lección Aprendida">Lección Aprendida</option>
+            <option value="No Conformidad">No Conformidad</option>
+            <option value="Salida No Conforme">Salida No Conforme</option>
+            <option value="Plan de Cambio">Plan de Cambio</option>
+        </select>
+    </div>
+
+    <!-- TABLA CONSOLIDADA -->
+    <div style="background: var(--welcome-bg); border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); overflow-x: auto;">
+        <table id="tablaRegistros" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead style="background: var(--bg);">
+                <tr>
+                    <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">ID</th>
+                    <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Tipo</th>
+                    <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Detalle / Descripción</th>
+                    <th style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700;">Estado</th>
+                    <th class="no-print" style="padding: 15px; color: var(--welcome-title); font-size: 12px; text-transform: uppercase; font-weight: 700; text-align: center;">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in registros %}
+                <tr class="fila-registro" data-estado="{{ item.estado_filtro }}" data-tipo="{{ item.tipo }}" style="border-bottom: 1px solid var(--card-border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+                    <td style="padding: 14px 15px; font-weight: bold; color: var(--welcome-title);">#{{ item.id }}</td>
+                    <td style="padding: 14px 15px; font-weight: 600;">{{ item.tipo }}</td>
+                    <td style="padding: 14px 15px;">{{ item.detalle|truncatechars:60|default:"Sin detalle" }}</td>
+                    <td style="padding: 14px 15px;">
+                        {% if item.completado %}
+                            <span style="background: #d4edda; color: #155724; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; display: inline-flex; align-items: center; gap: 5px;">
+                                <i class="fas fa-check-circle"></i> {{ item.estado_texto|default:"Finalizado" }}
+                            </span>
+                        {% else %}
+                            <span style="background: #fff3d9; color: #b35c00; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; display: inline-flex; align-items: center; gap: 5px;">
+                                <i class="fas fa-clock"></i> {{ item.estado_texto|default:"En Ejecución" }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="no-print" style="padding: 14px 15px; text-align: center;">
+                        {% if item.url_accion %}
+                            <a href="{{ item.url_accion }}" style="background: #ff8c00; color: #1a1a1a; padding: 7px 14px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                                <i class="fas fa-arrow-up-right-from-square"></i> {{ item.texto_accion|default:"Rellenar" }}
+                            </a>
+                        {% else %}
+                            <span style="color: var(--welcome-text); font-size: 12px;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 35px; text-align: center; color: var(--welcome-text);">
+                        <i class="fas fa-inbox" style="font-size: 26px; margin-bottom: 10px; display: block;"></i>
+                        No hay registros disponibles para mostrar.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {{ registros|json_script:"datos-registros" }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        let estadoActual = 'todos';
+        let registrosData = [];
+        let chartTiempoInstance = null;
+
+        const MESES_CORTOS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+        const TIPOS_MODULOS = [
+            "Reporte de Riesgo",
+            "Lección Aprendida",
+            "No Conformidad",
+            "Salida No Conforme",
+            "Plan de Cambio"
+        ];
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== "") {
+                const cookies = document.cookie.split(";");
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        async function enviarConsultaAgente(textoForzado = null) {
+            const input = document.getElementById("agenteInput");
+            const salida = document.getElementById("agenteSalida");
+            const mensaje = textoForzado !== null ? textoForzado : input.value.trim();
+
+            salida.textContent = "Analizando registros...";
+
+            const resp = await fetch("{% url 'agente_sgsf' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: JSON.stringify({ mensaje })
+            });
+
+            const data = await resp.json();
+            if (resp.ok && data.respuesta) {
+                salida.textContent = data.respuesta;
+                if (textoForzado === null) input.value = "";
+            } else {
+                salida.textContent = data.error || "No se pudo obtener respuesta del agente.";
+            }
+        }
+
+        function imprimirReporte() {
+            window.print();
+        }
+
+        function filtrarRegistros(estado) {
+            estadoActual = estado;
+            const botones = {
+                todos: document.getElementById('filtro-todos'),
+                completado: document.getElementById('filtro-completado'),
+                pendiente: document.getElementById('filtro-pendiente')
+            };
+
+            Object.keys(botones).forEach(key => {
+                botones[key].style.background = 'var(--bg)';
+                botones[key].style.color = 'var(--text)';
+                botones[key].style.border = '1px solid var(--card-border)';
+            });
+
+            botones[estado].style.background = 'var(--welcome-title)';
+            botones[estado].style.color = 'white';
+            botones[estado].style.border = 'none';
+
+            aplicarFiltros();
+        }
+
+        function aplicarFiltros() {
+            const tipoSeleccionado = document.getElementById('filtroTipo').value;
+            const filas = document.querySelectorAll('.fila-registro');
+
+            filas.forEach(fila => {
+                const coincideEstado = (estadoActual === 'todos') || (fila.dataset.estado === estadoActual);
+                const coincideTipo = (tipoSeleccionado === 'todos') || (fila.dataset.tipo === tipoSeleccionado);
+                fila.style.display = (coincideEstado && coincideTipo) ? '' : 'none';
+            });
+        }
+
+        function esTextoCortoOVacio(detalle) {
+            const texto = (detalle || "").trim();
+            return !texto || texto === "Sin descripción" || texto === "Sin detalle" || texto.length <= 2;
+        }
+
+        function renderizarCuadroEstadistico() {
+            const tbody = document.getElementById("cuerpoCuadroEstadistico");
+            tbody.innerHTML = "";
+
+            let sumTotal = 0;
+            let sumComp = 0;
+            let sumPend = 0;
+            let sumCortos = 0;
+
+            TIPOS_MODULOS.forEach(tipo => {
+                const items = registrosData.filter(r => r.tipo === tipo);
+                const total = items.length;
+                const comp = items.filter(r => r.completado).length;
+                const pend = total - comp;
+                const cortos = items.filter(r => esTextoCortoOVacio(r.detalle)).length;
+                const pct = total > 0 ? Math.round((comp / total) * 100) : 0;
+
+                sumTotal += total;
+                sumComp += comp;
+                sumPend += pend;
+                sumCortos += cortos;
+
+                const tr = document.createElement("tr");
+                tr.style.borderBottom = "1px solid var(--card-border)";
+                tr.innerHTML = `
+                    <td style="padding: 12px 14px; font-weight: 700; color: var(--welcome-title);">${tipo}</td>
+                    <td style="padding: 12px 14px; text-align: center; font-weight: 700;">${total}</td>
+                    <td style="padding: 12px 14px; text-align: center; color: #28a745; font-weight: 700;">${comp}</td>
+                    <td style="padding: 12px 14px; text-align: center; color: #ff8c00; font-weight: 700;">${pend}</td>
+                    <td style="padding: 12px 14px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="flex: 1; height: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--card-border); border-radius: 999px; overflow: hidden;">
+                                <div style="width: ${pct}%; height: 100%; background: linear-gradient(90deg, #ff8c00, #28a745);"></div>
+                            </div>
+                            <span style="font-size: 12px; font-weight: 700; min-width: 36px; text-align: right;">${pct}%</span>
+                        </div>
+                    </td>
+                    <td style="padding: 12px 14px; text-align: center;">
+                        ${cortos > 0
+                            ? `<span style="background: rgba(255, 179, 0, 0.16); color: #ffb300; border: 1px solid #ff8c00; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 700;">${cortos}</span>`
+                            : `<span style="color: var(--welcome-text); font-size: 12px;">0</span>`
+                        }
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const pctGlobal = sumTotal > 0 ? Math.round((sumComp / sumTotal) * 100) : 0;
+            const trTotal = document.createElement("tr");
+            trTotal.style.background = "var(--welcome-bg)";
+            trTotal.style.fontWeight = "800";
+            trTotal.innerHTML = `
+                <td style="padding: 12px 14px; color: #ffb300;">TOTAL GENERAL</td>
+                <td style="padding: 12px 14px; text-align: center; color: var(--welcome-title);">${sumTotal}</td>
+                <td style="padding: 12px 14px; text-align: center; color: #28a745;">${sumComp}</td>
+                <td style="padding: 12px 14px; text-align: center; color: #ff8c00;">${sumPend}</td>
+                <td style="padding: 12px 14px; color: var(--welcome-title);">${pctGlobal}% completado</td>
+                <td style="padding: 12px 14px; text-align: center; color: #ffb300;">${sumCortos}</td>
+            `;
+            tbody.appendChild(trTotal);
+        }
+
+        function extraerAnioMes(registro) {
+            const raw = registro.fecha || registro.fecha_creacion || registro.created_at || "";
+            if (raw) {
+                const match = String(raw).match(/^(\d{4})[-/](\d{1,2})/);
+                if (match) {
+                    const anio = parseInt(match[1], 10);
+                    const mesIdx = parseInt(match[2], 10) - 1;
+                    if (!isNaN(anio) && mesIdx >= 0 && mesIdx <= 11) {
+                        return { anio, mesIdx };
+                    }
+                }
+            }
+            return { anio: 2026, mesIdx: 11 };
+        }
+
+        function poblarSelectorAnios() {
+            const selectAnio = document.getElementById("filtroAnio");
+            const aniosSet = new Set([2026]);
+
+            registrosData.forEach(r => {
+                const { anio } = extraerAnioMes(r);
+                aniosSet.add(anio);
+            });
+
+            const aniosOrdenados = Array.from(aniosSet).sort((a, b) => b - a);
+            selectAnio.innerHTML = "";
+            aniosOrdenados.forEach(anio => {
+                const opt = document.createElement("option");
+                opt.value = anio;
+                opt.textContent = anio;
+                selectAnio.appendChild(opt);
+            });
+        }
+
+        function actualizarGraficoTiempo() {
+            const anioSel = parseInt(document.getElementById("filtroAnio").value, 10);
+            const mesSel = document.getElementById("filtroMes").value;
+
+            const isDark = document.body.classList.contains("dark");
+            const textColor = isDark ? "#eeeeee" : "#2b2b2b";
+            const gridColor = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)";
+
+            const compMensual = new Array(12).fill(0);
+            const pendMensual = new Array(12).fill(0);
+
+            registrosData.forEach(r => {
+                const { anio, mesIdx } = extraerAnioMes(r);
+                if (anio === anioSel) {
+                    if (r.completado) {
+                        compMensual[mesIdx] += 1;
+                    } else {
+                        pendMensual[mesIdx] += 1;
+                    }
+                }
+            });
+
+            let labels = MESES_CORTOS;
+            let datosComp = compMensual;
+            let datosPend = pendMensual;
+
+            if (mesSel !== "todos") {
+                const idx = parseInt(mesSel, 10);
+                labels = [`${MESES_CORTOS[idx]} ${anioSel}`];
+                datosComp = [compMensual[idx]];
+                datosPend = [pendMensual[idx]];
+            }
+
+            if (chartTiempoInstance) {
+                chartTiempoInstance.destroy();
+            }
+
+            chartTiempoInstance = new Chart(document.getElementById("chartTiempoMesAnio"), {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: "Finalizados",
+                            data: datosComp,
+                            borderColor: "#28a745",
+                            backgroundColor: "rgba(40, 167, 69, 0.18)",
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        },
+                        {
+                            label: "En Ejecución",
+                            data: datosPend,
+                            borderColor: "#ff8c00",
+                            backgroundColor: "rgba(255, 140, 0, 0.18)",
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                        y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } }
+                    },
+                    plugins: {
+                        legend: { position: "bottom", labels: { color: textColor } }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            registrosData = JSON.parse(document.getElementById("datos-registros").textContent || "[]");
+
+            renderizarCuadroEstadistico();
+
+            const totalComp = registrosData.filter(r => r.completado).length;
+            const totalPend = registrosData.filter(r => !r.completado).length;
+
+            const compPorTipo = TIPOS_MODULOS.map(t => registrosData.filter(r => r.tipo === t && r.completado).length);
+            const pendPorTipo = TIPOS_MODULOS.map(t => registrosData.filter(r => r.tipo === t && !r.completado).length);
+            const totalPorTipo = TIPOS_MODULOS.map(t => registrosData.filter(r => r.tipo === t).length);
+
+            const isDark = document.body.classList.contains("dark");
+            const textColor = isDark ? "#eeeeee" : "#2b2b2b";
+            const gridColor = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)";
+
+            new Chart(document.getElementById("chartEstadoGeneral"), {
+                type: "doughnut",
+                data: {
+                    labels: ["Finalizados", "En Ejecución"],
+                    datasets: [{
+                        data: [totalComp, totalPend],
+                        backgroundColor: ["#28a745", "#ff8c00"],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: "bottom", labels: { color: textColor } }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById("chartPorTipoEstado"), {
+                type: "bar",
+                data: {
+                    labels: ["Riesgos", "Lecciones", "No Conf.", "SNC", "Planes"],
+                    datasets: [
+                        {
+                            label: "Finalizados",
+                            data: compPorTipo,
+                            backgroundColor: "#28a745",
+                            borderRadius: 5
+                        },
+                        {
+                            label: "En Ejecución",
+                            data: pendPorTipo,
+                            backgroundColor: "#ffb300",
+                            borderRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } }
+                    },
+                    plugins: {
+                        legend: { position: "bottom", labels: { color: textColor } }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById("chartCargaModulo"), {
+                type: "bar",
+                data: {
+                    labels: ["Riesgos", "Lecciones", "No Conf.", "SNC", "Planes"],
+                    datasets: [{
+                        label: "Total de Registros",
+                        data: totalPorTipo,
+                        backgroundColor: ["#ff8c00", "#ffb300", "#dc3545", "#007bff", "#6f42c1"],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+                        y: { ticks: { color: textColor }, grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            poblarSelectorAnios();
+            actualizarGraficoTiempo();
+        });
+    </script>
+{% endblock %}

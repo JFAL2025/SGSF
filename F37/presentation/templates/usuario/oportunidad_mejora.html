@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Nueva Oportunidad de Mejora - SGSF{% endblock %}
+
+{% block content %}
+<style>
+    .om-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        background: var(--welcome-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: 0 5px 15px var(--card-shadow);
+    }
+    .om-header {
+        margin-bottom: 24px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid var(--card-border);
+    }
+    .om-header h2 {
+        margin: 0 0 6px 0;
+        color: var(--welcome-title);
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .om-header p {
+        margin: 0;
+        color: var(--welcome-text);
+        font-size: 13px;
+    }
+    .om-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    .om-col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .om-group {
+        margin-bottom: 0;
+    }
+    .om-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--welcome-title);
+        margin-bottom: 6px;
+    }
+    .om-control {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--card-border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    .om-control:focus {
+        outline: none;
+        border-color: #ff8c00;
+        box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2);
+    }
+    textarea.om-control {
+        min-height: 100px;
+        resize: vertical;
+    }
+    .om-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid var(--card-border);
+        flex-wrap: wrap;
+    }
+    .btn-cancelar {
+        background: #6c757d;
+        color: #ffffff;
+        text-decoration: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-guardar {
+        background: linear-gradient(135deg, #ff8c00, #ffb300);
+        color: #1a1a1a;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 8px;
+        font-weight: 800;
+        font-size: 13px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    @media (max-width: 768px) {
+        .om-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="om-container">
+    <div class="om-header">
+        <h2>
+            <i class="fas fa-lightbulb" style="color: #ff8c00;"></i>
+            Registrar Oportunidad de Mejora
+        </h2>
+        <p>Propón acciones o procesos de optimización y asígnalos a un Coordinador.</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- CONTENEDOR DE 2 COLUMNAS -->
+        <div class="om-grid">
+            
+            <!-- COLUMNA IZQUIERDA: Datos principales -->
+            <div class="om-col">
+                <div class="om-group">
+                    <label class="om-label" for="id_coordinador_asignado">Coordinador Asignado</label>
+                    <select id="id_coordinador_asignado" name="id_coordinador_asignado" class="om-control" required>
+                        <option value="">Seleccione un coordinador...</option>
+                        {% for c in coordinadores %}
+                            <option value="{{ c.id_usuario }}">{{ c.nombre }} {{ c.apellido }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="om-group">
+                    <label class="om-label" for="descripcion_om">Descripción de la Oportunidad de Mejora</label>
+                    <textarea id="descripcion_om" name="descripcion_om" class="om-control" placeholder="Describe qué se propone mejorar y en qué proceso o área aplica..." required></textarea>
+                </div>
+
+                <div class="om-group">
+                    <label class="om-label" for="beneficios_esperados_om">Beneficios Esperados</label>
+                    <textarea id="beneficios_esperados_om" name="beneficios_esperados_om" class="om-control" placeholder="Indica el impacto positivo en seguridad, eficiencia o tiempos..." required></textarea>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: Viabilidad y restricciones -->
+            <div class="om-col">
+                <div class="om-group">
+                    <label class="om-label" for="viabilidad_tecnica_economica">Viabilidad Técnica y Económica</label>
+                    <textarea id="viabilidad_tecnica_economica" name="viabilidad_tecnica_economica" class="om-control" placeholder="Analiza si es técnicamente posible y económicamente viable..." required></textarea>
+                </div>
+
+                <div class="om-group">
+                    <label class="om-label" for="restricciones_normativas_legales">Restricciones Normativas y Legales</label>
+                    <textarea id="restricciones_normativas_legales" name="restricciones_normativas_legales" class="om-control" placeholder="Indica si hay normas, leyes o políticas que limiten la implementación..." required></textarea>
+                </div>
+
+                <div class="om-group">
+                    <label class="om-label" for="deseabilidad_para_fo">Deseabilidad para FO</label>
+                    <textarea id="deseabilidad_para_fo" name="deseabilidad_para_fo" class="om-control" placeholder="¿Qué tan deseable es esta mejora para Ferroviaria Oriental?" required></textarea>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BOTONES INFERIORES -->
+        <div class="om-actions">
+            <a href="{% url 'usuario_panel' %}" class="btn-cancelar">
+                <i class="fas fa-arrow-left"></i> Cancelar
+            </a>
+            <button type="submit" class="btn-guardar">
+                <i class="fas fa-save"></i> Guardar Oportunidad
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

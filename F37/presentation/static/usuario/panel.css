@@ -1,0 +1,109 @@
+/* Layout general */
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+.sidebar {
+    width: 240px;
+    background: #161b22;
+    border-right: 1px solid #30363d;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar h1 {
+    color: #ffb300;
+    font-size: 1.4rem;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    flex: 1;
+}
+
+.sidebar nav a,
+.sidebar .logout {
+    color: #c9d1d9;
+    text-decoration: none;
+    padding: .6rem .8rem;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: .95rem;
+    transition: background .2s, color .2s;
+}
+
+.sidebar nav a:hover {
+    background: #21262d;
+    color: #ffb300;
+}
+
+.sidebar .logout {
+    margin-top: 1rem;
+    color: #ff6b6b;
+}
+
+.sidebar .logout:hover {
+    background: #3a1f1f;
+}
+
+.content {
+    flex: 1;
+    padding: 2rem 3rem;
+}
+
+.welcome h2 {
+    color: #ffb300;
+    margin-bottom: .3rem;
+}
+
+.welcome p {
+    color: #8b949e;
+    margin-bottom: 2rem;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+}
+
+.card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: transform .15s, border-color .2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    border-color: #ffb300;
+}
+
+.card i {
+    font-size: 2rem;
+    color: #ffb300;
+    margin-bottom: .8rem;
+}
+
+.card h3 {
+    margin-bottom: .4rem;
+    color: #e6edf3;
+}
+
+.card p {
+    color: #8b949e;
+    font-size: .9rem;
+}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Nueva Lección Aprendida - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome" style="margin-bottom: 15px;">
+        <h2>Nueva Lección Aprendida</h2>
+        <p>Registra la situación, el impacto y la recomendación.</p>
+    </div>
+
+    <form method="POST" action="{% url 'nueva_leccion_aprendida' %}" style="display: flex; flex-direction: column; gap: 15px;">
+        {% csrf_token %}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start;">
+            
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Datos de la Lección</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Descripción de la Situación</label>
+                        <textarea name="descripcion_situacion" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Impacto de la Situación</label>
+                        <textarea name="impacto_situacion" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Recomendación</label>
+                        <textarea name="recomendacion" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Asignación</legend>
+                <div>
+                    <label style="font-size: 12px;">Asignar a Coordinador (Obligatorio)</label>
+                    <select name="id_coordinador_asignado" required style="width: 100%; padding: 6px; margin-top: 2px; border-radius: 4px; border: 1px solid var(--card-border); background: var(--welcome-bg); color: var(--text);">
+                        <option value="">Seleccione un coordinador...</option>
+                        {% for c in coordinadores %}
+                            <option value="{{ c.id_usuario }}">{{ c.nombre }} {{ c.apellido }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
+            <a href="{% url 'usuario_panel' %}" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Cancelar</a>
+            <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;">Guardar Lección</button>
+        </div>
+    </form>
+{% endblock %}

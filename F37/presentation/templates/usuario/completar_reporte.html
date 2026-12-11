@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Completar Reporte - SGSF{% endblock %}
+
+{% block content %}
+    <!-- CABECERA CON BOTÓN DE VOLVER -->
+    <div class="welcome" style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+            <h2>Completar Reporte #{{ reporte.id_reporte_riesgo }}</h2>
+            <p>Rellena la evaluación residual y las medidas de control.</p>
+        </div>
+        <a href="{% url 'usuario_panel' %}" style="background: #6c757d; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-left"></i> Volver al Panel
+        </a>
+    </div>
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 15px;">
+        {% csrf_token %}
+        
+        <!-- CONTENEDOR DE 2 COLUMNAS -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start;">
+            
+            <!-- SECCIÓN 3: REQUISITOS Y MEDIDAS (IZQUIERDA) -->
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">3. Requisitos y Medidas de Control</legend>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div style="grid-column: span 2;">
+                        <label style="font-size: 12px;">Requisitos Legales</label>
+                        <textarea name="requisitos_legales" rows="1" required style="width: 100%; padding: 6px; margin-top: 2px; font-size: 13px;">{{ reporte.requisitos_legales|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Eliminación / Sustitución</label>
+                        <textarea name="eliminacion_sustitucion" rows="1" required style="width: 100%; padding: 6px; margin-top: 2px; font-size: 13px;">{{ reporte.eliminacion_sustitucion|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Infraestructura</label>
+                        <textarea name="infraestructura" rows="1" required style="width: 100%; padding: 6px; margin-top: 2px; font-size: 13px;">{{ reporte.infraestructura|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Inspección</label>
+                        <textarea name="inspeccion" rows="1" required style="width: 100%; padding: 6px; margin-top: 2px; font-size: 13px;">{{ reporte.inspeccion|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Señalización</label>
+                        <textarea name="senalizacion" rows="1" required style="width: 100%; padding: 6px; margin-top: 2px; font-size: 13px;">{{ reporte.senalizacion|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Procedimientos</label>
+                        <textarea name="procedimientos" rows="1" required style="width: 100%; padding: 6px; margin-top: 2px; font-size: 13px;">{{ reporte.procedimientos|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Formación</label>
+                        <textarea name="formacion" rows="1" required style="width: 100%; padding: 6px; margin-top: 2px; font-size: 13px;">{{ reporte.formacion|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">EPP</label>
+                        <textarea name="epp" rows="1" required style="width: 100%; padding: 6px; margin-top: 2px; font-size: 13px;">{{ reporte.epp|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Otros</label>
+                        <textarea name="otros" rows="1" required style="width: 100%; padding: 6px; margin-top: 2px; font-size: 13px;">{{ reporte.otros|default:"" }}</textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- SECCIÓN 4: EVALUACIÓN RESIDUAL (DERECHA) -->
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">4. Evaluación Residual</legend>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="font-size: 12px;">Exposición Residual</label>
+                            <input type="number" name="exposicion_residual" value="{{ reporte.exposicion_residual|default:'' }}" min="0" step="1" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Posibilidad Residual</label>
+                            <input type="number" name="posibilidad_residual" value="{{ reporte.posibilidad_residual|default:'' }}" min="0" step="1" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Probabilidad Residual</label>
+                            <input type="number" name="probabilidad_residual" id="probabilidad_residual" value="{{ reporte.probabilidad_residual|default:'' }}" min="0" step="1" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Severidad Residual</label>
+                            <input type="number" name="severidad_residual" id="severidad_residual" value="{{ reporte.severidad_residual|default:'' }}" min="0" step="1" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label style="font-size: 12px;">Nivel de Riesgo Residual (Calculado)</label>
+                        <input type="text" name="nivel_riesgo_residual" id="nivel_riesgo_residual" value="{{ reporte.nivel_riesgo_residual|default:'' }}" readonly placeholder="Se calcula automáticamente..." style="width: 100%; padding: 6px; margin-top: 2px; background-color: #e9ecef; cursor: not-allowed; font-weight: bold;">
+                    </div>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <!-- BOTONES INFERIORES -->
+        <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
+            <a href="{% url 'usuario_panel' %}" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px;">Cancelar</a>
+            <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px;">Guardar y Volver</button>
+        </div>
+    </form>
+
+    <!-- SCRIPT PARA CALCULAR EL NIVEL DE RIESGO RESIDUAL AUTOMÁTICAMENTE -->
+    <script>
+        function calcularNivelRiesgoResidual() {
+            let prob = parseFloat(document.getElementById('probabilidad_residual').value) || 0;
+            let sev = parseFloat(document.getElementById('severidad_residual').value) || 0;
+            
+            let total = prob + sev; 
+            
+            let resultado = "";
+            let color = "";
+            
+            if (total >= 1 && total <= 5) {
+                resultado = "Aceptable";
+                color = "#28a745";
+            } else if (total >= 6 && total <= 14) {
+                resultado = "Moderado";
+                color = "#ffc107";
+            } else if (total >= 15 && total <= 25) {
+                resultado = "No Aceptable";
+                color = "#dc3545";
+            } else if (total === 0) {
+                resultado = "";
+                color = "transparent"; 
+            } else {
+                resultado = "Fuera de rango";
+                color = "#6c757d";
+            }
+
+            const inputResultado = document.getElementById('nivel_riesgo_residual');
+            inputResultado.value = resultado;
+            inputResultado.style.color = color;
+            inputResultado.style.fontWeight = "bold";
+        }
+
+        document.getElementById('probabilidad_residual').addEventListener('input', calcularNivelRiesgoResidual);
+        document.getElementById('severidad_residual').addEventListener('input', calcularNivelRiesgoResidual);
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            calcularNivelRiesgoResidual();
+        });
+    </script>
+{% endblock %}

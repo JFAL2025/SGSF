@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Completar SNC - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome" style="margin-bottom: 15px;">
+        <h2>Completar Salida No Conforme #{{ snc.id_snc }}</h2>
+        <p>Rellena la acción a tomar y los criterios de eficacia.</p>
+    </div>
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 15px;">
+        {% csrf_token %}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start;">
+            
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Acción y Responsable</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Acción a Tomar</label>
+                        <textarea name="accion_a_tomar_snc" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;">{{ snc.accion_a_tomar_snc|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Responsable de la Verificación</label>
+                        <input type="text" name="responsable_verificacion" value="{{ snc.responsable_verificacion|default:'' }}" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Fecha de Verificación</label>
+                        <input type="date" name="fecha_verificacion" value="{{ snc.fecha_verificacion|default:'' }}" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Fecha de Aplicación</label>
+                        <input type="date" name="fecha_aplicacion" value="{{ snc.fecha_aplicacion|default:'' }}" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Eficacia y Justificación</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Justificación</label>
+                        <textarea name="justificacion_snc" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;">{{ snc.justificacion_snc|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Resultado de la Verificación de Eficacia</label>
+                        <textarea name="resultado_verificacion_eficacia" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;">{{ snc.resultado_verificacion_eficacia|default:"" }}</textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
+            <a href="{% url 'usuario_panel' %}" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Cancelar</a>
+            <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;">Guardar y Finalizar</button>
+        </div>
+    </form>
+{% endblock %}

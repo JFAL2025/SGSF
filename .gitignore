@@ -1,0 +1,28 @@
+# Variables de entorno (NUNCA subir)
+.env
+.env.*
+!.env.example
+
+# Entorno virtual
+venv/
+env/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django
+db.sqlite3
+*.log
+staticfiles/
+media/
+
+# VS Code
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db

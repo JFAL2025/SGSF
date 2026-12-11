@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Peligro - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome">
+        <h2>Editar Peligro #{{ peligro.id_peligro }}</h2>
+        <p>Modifica el nombre o la clase asociada del peligro.</p>
+    </div>
+
+    <div style="background: var(--welcome-bg); padding: 24px; border-radius: 12px; box-shadow: 0 5px 15px var(--card-shadow); border: 1px solid var(--card-border); max-width: 720px;">
+        <form method="POST">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                <div>
+                    <label style="font-size: 13px; font-weight: 600; color: var(--welcome-title);">Nombre del Peligro</label>
+                    <input type="text" name="nombre_peligro" value="{{ peligro.nombre_peligro }}" required style="width: 100%; padding: 10px; margin-top: 6px; border-radius: 6px; border: 1px solid var(--card-border); background: var(--bg); color: var(--text);">
+                </div>
+                <div>
+                    <label style="font-size: 13px; font-weight: 600; color: var(--welcome-title);">Clase</label>
+                    <select name="id_clase" required style="width: 100%; padding: 10px; margin-top: 6px; border-radius: 6px; border: 1px solid var(--card-border); background: var(--bg); color: var(--text);">
+                        <option value="">Seleccione una clase...</option>
+                        {% for c in clases %}
+                            <option value="{{ c.id_clase }}" {% if c.id_clase == peligro.id_clase %}selected{% endif %}>
+                                {{ c.nombre_clase }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="submit" style="background: #ff8c00; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+                <a href="{% url 'admin_peligros' %}" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Completar No Conformidad - SGSF{% endblock %}
+
+{% block content %}
+    <div class="welcome" style="margin-bottom: 15px;">
+        <h2>Completar No Conformidad #{{ nc.id_nc }}</h2>
+        <p>Rellena la revisión y verificación de eficacia.</p>
+    </div>
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 15px;">
+        {% csrf_token %}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start;">
+            
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Datos de la NC (Solo Lectura)</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Descripción</label>
+                        <textarea rows="2" readonly style="width: 100%; padding: 6px; margin-top: 2px; background: #e9ecef;">{{ nc.descripcion_nc|default:"" }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Causa Raíz</label>
+                        <textarea rows="2" readonly style="width: 100%; padding: 6px; margin-top: 2px; background: #e9ecef;">{{ nc.causa_raiz|default:"" }}</textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset style="border: 1px solid var(--card-border); padding: 15px; border-radius: 8px;">
+                <legend style="color: var(--welcome-title); font-weight: bold; padding: 0 10px;">Verificación de Eficacia</legend>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="font-size: 12px;">Revisor de Eficacia Designado</label>
+                        <input type="text" name="revisor_eficacia_designado" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Fecha de Revisión de la Eficacia</label>
+                        <input type="date" name="fecha_revision_eficacia" required style="width: 100%; padding: 6px; margin-top: 2px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Resultado de la Verificación de Eficacia</label>
+                        <textarea name="resultado_verificacion_eficacia" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px;">Justificación del Resultado de Eficacia</label>
+                        <textarea name="justificacion_resultado_eficacia" rows="2" required style="width: 100%; padding: 6px; margin-top: 2px;"></textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
+            <a href="{% url 'usuario_panel' %}" style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Cancelar</a>
+            <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;">Guardar y Finalizar</button>
+        </div>
+    </form>
+{% endblock %}
