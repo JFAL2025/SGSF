@@ -1,14 +1,12 @@
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import path, include
-from django.shortcuts import redirect
-
 
 def home(request):
-    return redirect('login')  # 'login' es el name de tu ruta en F37/presentation/urls.py
+    return JsonResponse({"ok": True, "msg": "SGSF API"})
 
 urlpatterns = [
-    path('', home, name='home'),
+    path('', home),
     path('admin/', admin.site.urls),
     path('api/', include('F37.presentation.urls')),
 ]
