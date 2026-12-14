@@ -36,11 +36,12 @@ from .views import (
     admin_roles_view,
     editar_rol_view,
     eliminar_rol_view,
+    agente_sgsf_view,          # <-- NUEVO
 )
 
 urlpatterns = [
     # ==========================================
-    # --- API JSON ---
+    # --- API ---
     # ==========================================
     path('usuario/', usuario_list_create),
     path('usuario/<int:id>/', usuario_detail),
@@ -49,7 +50,7 @@ urlpatterns = [
     # ==========================================
     # --- AUTENTICACIÓN Y SESIÓN ---
     # ==========================================
-    path('', login_view, name='login'),  # <-- Login en la raíz
+    path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
     path('usuarios/', usuario_panel_html, name='usuario_panel'),
     path('notificaciones/', notificaciones_view, name='notificaciones'),
@@ -92,9 +93,10 @@ urlpatterns = [
     path('oportunidad-mejora/<int:id_om>/completar/', completar_oportunidad_mejora_view, name='completar_oportunidad_mejora'),
 
     # ==========================================
-    # --- DASHBOARD ---
+    # --- DASHBOARD Y AGENTE ---
     # ==========================================
     path('dashboard/', dashboard_view, name='dashboard'),
+    path('agente/consultar/', agente_sgsf_view, name='agente_sgsf'),  # <-- NUEVO
 
     # ==========================================
     # --- CRUD ADMIN: USUARIOS ---
